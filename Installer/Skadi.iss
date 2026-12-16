@@ -1,5 +1,5 @@
 #define AppName      "Skadi"
-#define AppVersion   "2.0.5"
+#define AppVersion   "2.0.6"
 #define AppPublisher "Catharsjs"
 #define AppExe       "Skadi.exe"
 #ifndef SourceDir

@@ -74,6 +74,18 @@ internal static class Program
             menu.IsOpen = true;
             app.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             Check(menu.IsOpen && menu.ActualWidth > 0, "WPF tray menu opens and lays out");
+            int renderArgument = Array.IndexOf(args, "--render-tray");
+            if (renderArgument >= 0)
+            {
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    (int)Math.Ceiling(menu.ActualWidth * 2), (int)Math.Ceiling(menu.ActualHeight * 2),
+                    192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(menu);
+                var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using var output = File.Create(args[renderArgument + 1]);
+                png.Save(output);
+            }
             menu.IsOpen = false;
             tray.Dispose();
             tray.Dispose();

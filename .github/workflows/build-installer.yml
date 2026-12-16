@@ -155,7 +155,9 @@ jobs:
           overwrite_files: true
           files: dist/*.exe
           body: |
-            Skadi 2.0.5
+            Skadi 2.0.6
+
+            Fixed white strips in the tray menu by applying explicit dark WPF templates to the menu and separators.
 
             Commit: ${{ github.sha }}
             Tag: ${{ github.ref_name }}

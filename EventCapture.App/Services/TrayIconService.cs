@@ -48,8 +48,31 @@ public sealed class TrayIconService : IDisposable
             Background = GetBrush("BackgroundBrush"), Foreground = GetBrush("PrimaryTextBrush"),
             BorderBrush = GetBrush("BorderBrush"), BorderThickness = new Thickness(1),
             FontFamily = new FontFamily("Segoe UI"), FontSize = 13,
-            Placement = PlacementMode.MousePoint
+            Placement = PlacementMode.MousePoint,
+            SnapsToDevicePixels = true,
+            UseLayoutRounding = true
         };
+        // Own the menu chrome so the Windows theme cannot add a light icon gutter.
+        var menuTemplate = new ControlTemplate(typeof(ContextMenu));
+        var menuBorder = new FrameworkElementFactory(typeof(Border));
+        menuBorder.SetValue(Border.BackgroundProperty, GetBrush("BackgroundBrush"));
+        menuBorder.SetValue(Border.BorderBrushProperty, GetBrush("BorderBrush"));
+        menuBorder.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+        menuBorder.SetValue(Border.PaddingProperty, new Thickness(3));
+        menuBorder.AppendChild(new FrameworkElementFactory(typeof(ItemsPresenter)));
+        menuTemplate.VisualTree = menuBorder;
+        _menu.Template = menuTemplate;
+
+        var separatorStyle = new Style(typeof(Separator));
+        var separatorTemplate = new ControlTemplate(typeof(Separator));
+        var separatorLine = new FrameworkElementFactory(typeof(Border));
+        separatorLine.SetValue(Border.BackgroundProperty, GetBrush("BorderBrush"));
+        separatorLine.SetValue(FrameworkElement.HeightProperty, 1.0);
+        separatorLine.SetValue(FrameworkElement.MarginProperty, new Thickness(10, 4, 10, 4));
+        separatorLine.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
+        separatorTemplate.VisualTree = separatorLine;
+        separatorStyle.Setters.Add(new Setter(Control.TemplateProperty, separatorTemplate));
+        _menu.Resources.Add(typeof(Separator), separatorStyle);
         var style = new Style(typeof(MenuItem));
         style.Setters.Add(new Setter(Control.BackgroundProperty, GetBrush("BackgroundBrush")));
         style.Setters.Add(new Setter(Control.ForegroundProperty, GetBrush("PrimaryTextBrush")));
@@ -95,9 +118,9 @@ public sealed class TrayIconService : IDisposable
         var exit = new MenuItem { Header = "Exit", Foreground = GetBrush("DangerBrush") };
         exit.Click += (_, _) => ExitRequested?.Invoke();
         _menu.Items.Add(open);
-        _menu.Items.Add(new Separator());
+        _menu.Items.Add(new Separator { Style = separatorStyle });
         _menu.Items.Add(_autoStartItem);
-        _menu.Items.Add(new Separator());
+        _menu.Items.Add(new Separator { Style = separatorStyle });
         _menu.Items.Add(exit);
         _retryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _retryTimer.Tick += (_, _) => AddIcon();
